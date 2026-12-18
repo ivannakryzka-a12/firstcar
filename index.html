@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FirstCar — Інтерактивний MVP-прототип</title>
+<style>
+  :root {
+    --primary: #1E3A5F;
+    --accent: #2563EB;
+    --accent-light: #EFF6FF;
+    --success: #16A34A;
+    --warning: #D97706;
+    --danger: #DC2626;
+    --bg: #F1F5F9;
+    --card: #FFFFFF;
+    --text: #0F172A;
+    --muted: #64748B;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Roboto, Arial, sans-serif; }
+  body { background: var(--bg); color: var(--text); display: flex; justify-content: center; padding: 20px 12px; }
+  .app-shell {
+    width: 100%; max-width: 440px; background: var(--card); border-radius: 28px;
+    box-shadow: 0 20px 50px rgba(15, 23, 42, 0.14); overflow: hidden; border: 4px solid #1E293B;
+    display: flex; flex-direction: column; min-height: 780px;
+  }
+  .topbar {
+    background: linear-gradient(135deg, #1E3A5F 0%, #2563EB 100%);
+    color: #fff; padding: 18px 20px 16px;
+  }
+  .topbar-row { display: flex; justify-content: space-between; align-items: center; }
+  .brand { font-size: 20px; font-weight: 800; letter-spacing: 0.4px; }
+  .badge { background: rgba(255,255,255,0.2); padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 600; }
+  .car-card {
+    margin-top: 12px; background: rgba(255,255,255,0.13); border-radius: 14px; padding: 10px 14px;
+    display: flex; justify-content: space-between; align-items: center; font-size: 13px;
+  }
+  .content { flex: 1; padding: 16px; overflow-y: auto; }
+  .tab-view { display: none; animation: fadeIn 0.2s ease; }
+  .tab-view.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+  h2 { font-size: 17px; margin-bottom: 10px; color: var(--primary); }
+  .card {
+    background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 14px; padding: 13px; margin-bottom: 12px;
+  }
+  .progress-wrap { background: #E2E8F0; border-radius: 999px; height: 8px; margin: 8px 0; overflow: hidden; }
+  .progress-bar { height: 100%; background: var(--accent); border-radius: 999px; }
+  .row-between { display: flex; justify-content: space-between; align-items: center; }
+  .pill { font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 8px; }
+  .pill-ok { background: #DCFCE7; color: var(--success); }
+  .pill-warn { background: #FEF3C7; color: var(--warning); }
+  .pill-bad { background: #FEE2E2; color: var(--danger); }
+
+  .btn {
+    width: 100%; border: none; border-radius: 12px; padding: 11px 14px; font-size: 14px; font-weight: 700;
+    cursor: pointer; transition: 0.15s; margin-top: 6px;
+  }
+  .btn-primary { background: var(--accent); color: #fff; }
+  .btn-primary:hover { background: #1D4ED8; }
+  .btn-sos { background: var(--danger); color: #fff; font-size: 15px; padding: 14px; box-shadow: 0 6px 18px rgba(220,38,38,0.3); }
+  .btn-outline { background: #fff; border: 1.5px solid var(--accent); color: var(--accent); }
+
+  .ai-item { border-left: 4px solid #CBD5E1; padding-left: 10px; margin-bottom: 10px; font-size: 13px; }
+  .ai-item.ok { border-color: var(--success); }
+  .ai-item.over { border-color: var(--warning); }
+  .ai-item.fake { border-color: var(--danger); }
+
+  .switch-row { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid #E2E8F0; font-size: 13px; }
+  .navbar {
+    display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid #E2E8F0; background: #fff; padding: 8px 4px;
+  }
+  .nav-btn {
+    background: none; border: none; display: flex; flex-direction: column; align-items: center; gap: 3px;
+    font-size: 11px; color: var(--muted); cursor: pointer; font-weight: 600; padding: 4px;
+  }
+  .nav-btn.active { color: var(--accent); }
+  .nav-icon { font-size: 18px; }
+  .toast {
+    display: none; background: #0F172A; color: #fff; padding: 10px 14px; border-radius: 10px;
+    font-size: 12px; margin-top: 10px; text-align: center;
+  }
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <div class="topbar">
+    <div class="topbar-row">
+      <div class="brand">🚗 FirstCar <span style="font-weight:400;font-size:13px;">MVP</span></div>
+      <span class="badge">Кешбек: 420 ₴</span>
+    </div>
+    <div class="car-card">
+      <div>
+        <strong>Volkswagen Golf VII (2015)</strong><br>
+        <span style="opacity:0.85;font-size:12px;">АХ 4821 КТ • Пробіг: 148 200 км</span>
+      </div>
+      <span class="pill pill-ok">Стан: 92%</span>
+    </div>
+  </div>
+
+  <div class="content">
+    <!-- TAB 1: КАЛЕНДАР ТО -->
+    <div id="tab-to" class="tab-view active">
+      <h2>📅 Розумний календар ТО (за VIN)</h2>
+      <div class="card">
+        <div class="row-between">
+          <strong>Заміна моторного мастила та фільтрів</strong>
+          <span class="pill pill-warn">Через 800 км</span>
+        </div>
+        <div class="progress-wrap"><div class="progress-bar" style="width: 84%;"></div></div>
+        <div style="font-size:12px;color:var(--muted);">Рекомендовано: 5W-30 (4.2 л) • Орієнтовно: 2 450 ₴</div>
+        <button class="btn btn-primary" onclick="switchTab('sto')">Записатися на перевірене СТО →</button>
+      </div>
+
+      <div class="card">
+        <div class="row-between">
+          <strong>Передні гальмівні колодки</strong>
+          <span class="pill pill-ok">Норма (65%)</span>
+        </div>
+        <div class="progress-wrap"><div class="progress-bar" style="width: 35%; background: var(--success);"></div></div>
+        <div style="font-size:12px;color:var(--muted);">Наступна перевірка при 155 000 км</div>
+      </div>
+
+      <div class="card">
+        <div class="row-between">
+          <strong>Поліс ОСЦПВ (Автоцивілка)</strong>
+          <span class="pill pill-ok">Активний до 18.09.2027</span>
+        </div>
+        <div style="font-size:12px;color:var(--muted);margin-top:4px;">Електронна сервісна книжка: 7 верифікованих записів (+6% до вартості авто)</div>
+      </div>
+    </div>
+
+    <!-- TAB 2: ШІ-ПЕРЕКЛАДАЧ КОШТОРИСУ -->
+    <div id="tab-ai" class="tab-view">
+      <h2>🤖 ШІ-перекладач з мови механіків</h2>
+      <div class="card" style="background: var(--accent-light); border-color: #BFDBFE;">
+        <div style="font-size:13px;"><strong>Завантажено чек СТО №14:</strong> на суму <strong>8 950 ₴</strong></div>
+        <div style="font-size:12px;color:var(--primary);margin-top:4px;">Виявлено потенційну переплату: <strong>3 400 ₴ (38%)</strong></div>
+      </div>
+
+      <div class="card">
+        <div class="ai-item ok">
+          <div class="row-between"><strong>1. Заміна стійок стабілізатора</strong><span class="pill pill-ok">Обов'язково</span></div>
+          <div style="color:var(--muted);margin-top:2px;">Ціна СТО: 1 400 ₴ (ринок: 1 350 ₴). Реально впливає на стійкість у поворотах.</div>
+        </div>
+        <div class="ai-item over">
+          <div class="row-between"><strong>2. Комп'ютерна діагностика (повна)</strong><span class="pill pill-warn">Завищено</span></div>
+          <div style="color:var(--muted);margin-top:2px;">Ціна СТО: 1 650 ₴. Середня ціна у Харкові — 600 ₴. Можна зекономити 1 050 ₴.</div>
+        </div>
+        <div class="ai-item fake">
+          <div class="row-between"><strong>3. «Промивка інжектора та азот у шини»</strong><span class="pill pill-bad">Нав'язано!</span></div>
+          <div style="color:var(--muted);margin-top:2px;">Ціна СТО: 2 350 ₴. Без симптомів пропусків запалювання процедура не потрібна.</div>
+        </div>
+        <button class="btn btn-primary" onclick="showToast('✅ Сформовано чесний кошторис на 5 550 ₴. Економія: 3 400 ₴!')">Обрати чесне СТО за 5 550 ₴ (кешбек 5%)</button>
+      </div>
+    </div>
+
+    <!-- TAB 3: СПОКІЙ БАТЬКІВ -->
+    <div id="tab-parents" class="tab-view">
+      <h2>👨‍👩‍👧 Режим «Спокій батьків»</h2>
+      <div class="card">
+        <div class="row-between">
+          <strong>Підписка «Сімейна безпека»</strong>
+          <span class="pill pill-ok">Активна ($3.99/міс)</span>
+        </div>
+        <p style="font-size:12px;color:var(--muted);margin-top:6px;">Батьки бачать технічну справність авто та чеки з СТО без втручання у приватні поїздки.</p>
+      </div>
+      <div class="card">
+        <div class="switch-row"><span>Сповіщення про планове ТО</span><strong style="color:var(--success);">Увімкнено</strong></div>
+        <div class="switch-row"><span>Контроль стану гальм і шин</span><strong style="color:var(--success);">Увімкнено</strong></div>
+        <div class="switch-row"><span>Підтвердження оплати ремонту батьками</span><strong style="color:var(--accent);">Опціонально</strong></div>
+        <div class="switch-row" style="border:none;"><span>Останній візит на СТО (12.11.2026)</span><strong>Чек підтверджено ✓</strong></div>
+      </div>
+    </div>
+
+    <!-- TAB 4: СТО ТА SOS -->
+    <div id="tab-sto" class="tab-view">
+      <h2>🛠️ Перевірені СТО та SOS 24/7</h2>
+      <div class="card">
+        <div class="row-between"><strong>СТО «АвтоПрофі Харків»</strong><span class="pill pill-ok">★ 4.9 (142 чеки)</span></div>
+        <div style="font-size:12px;color:var(--muted);margin:4px 0;">просп. Науки, 42 (1.8 км) • Гарантія 12 міс. • Кешбек 5%</div>
+        <button class="btn btn-outline" onclick="showToast('📅 Запис на ТО підтверджено! Фіксована ціна: 2 450 ₴')">Записатися онлайн на завтра 10:00</button>
+      </div>
+
+      <div class="card" style="border-color:#FECACA; background:#FEF2F2;">
+        <strong style="color:var(--danger);">🚨 Екстрена допомога в дорозі</strong>
+        <p style="font-size:12px;color:#7F1D1D;margin:6px 0;">Спустило колесо, сів акумулятор або потрібна евакуація? Фіксований тариф без націнок за паніку.</p>
+        <button class="btn btn-sos" onclick="showToast('🚨 SOS-сигнал передано! Евакуатор прибуде за GPS через 14 хв (тариф 950 ₴).')">Викликати SOS-допомогу за GPS</button>
+      </div>
+    </div>
+
+    <div id="toast" class="toast"></div>
+  </div>
+
+  <div class="navbar">
+    <button class="nav-btn active" id="nav-to" onclick="switchTab('to')"><span class="nav-icon">📅</span>ТО / Авто</button>
+    <button class="nav-btn" id="nav-ai" onclick="switchTab('ai')"><span class="nav-icon">🤖</span>ШІ-Чек</button>
+    <button class="nav-btn" id="nav-parents" onclick="switchTab('parents')"><span class="nav-icon">👨‍👩‍👧</span>Батьки</button>
+    <button class="nav-btn" id="nav-sto" onclick="switchTab('sto')"><span class="nav-icon">🚨</span>СТО / SOS</button>
+  </div>
+</div>
+
+<script>
+  function switchTab(id) {
+    document.querySelectorAll('.tab-view').forEach(el => el.classList.remove('active'));
+    document.querySelectorAll('.nav-btn').forEach(el => el.classList.remove('active'));
+    document.getElementById('tab-' + id).classList.add('active');
+    document.getElementById('nav-' + id).classList.add('active');
+    document.getElementById('toast').style.display = 'none';
+  }
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.style.display = 'block';
+  }
+</script>
+</body>
+</html>
